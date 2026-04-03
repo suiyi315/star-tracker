@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Star Tracker">
+<title>⭐ Star Tracker</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f4; --bg3: #f0fdf4;
+    --text: #1c1917; --text2: #78716c; --text3: #a8a29e;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.2);
+    --gold: #EF9F27; --gold-light: #FAEEDA; --gold-dark: #633806;
+    --green: #3B6D11; --green-light: #EAF3DE; --green-dark: #27500A;
+    --red: #A32D2D; --red-light: #FCEBEB; --red-dark: #791F1F;
+    --blue: #185FA5; --blue-light: #E6F1FB;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --bg2: #292524; --bg3: #1a2e1a;
+      --text: #fafaf9; --text2: #a8a29e; --text3: #78716c;
+      --border: rgba(255,255,255,0.12); --border2: rgba(255,255,255,0.2);
+      --gold-light: #3d2a0a; --gold-dark: #FAC775;
+      --green-light: #1a2e0a; --green-dark: #C0DD97;
+      --red-light: #2d1010; --red-dark: #F09595;
+      --blue-light: #0a1e35;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; }
+  .app { max-width: 680px; margin: 0 auto; padding: 1rem 1rem 5rem; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 8px; padding-top: 0.5rem; }
+  .header h1 { font-size: 22px; font-weight: 600; }
+  .header-sub { font-size: 13px; color: var(--text2); }
+  .tab-bar { display: flex; gap: 3px; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 4px; margin-bottom: 1.25rem; position: sticky; top: 8px; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .tab { flex: 1; text-align: center; padding: 8px 2px; border-radius: var(--radius); font-size: 11px; cursor: pointer; border: none; background: transparent; color: var(--text2); font-family: inherit; transition: all 0.15s; }
+  .tab.active { background: var(--gold-light); color: var(--gold-dark); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.1rem; margin-bottom: 12px; }
+  .kid-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .kid-name-display { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .star-badge { background: var(--gold-light); color: var(--gold-dark); font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 99px; }
+  .hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .hw-btn { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 8px; text-align: center; cursor: pointer; background: var(--bg2); transition: all 0.15s; font-family: inherit; color: var(--text); }
+  .hw-btn:active { transform: scale(0.96); background: var(--gold-light); border-color: var(--gold); }
+  .hw-icon { font-size: 22px; margin-bottom: 4px; }
+  .hw-name { font-size: 12px; color: var(--text2); }
+  .hw-stars { font-size: 13px; font-weight: 600; color: var(--gold-dark); margin-top: 2px; }
+  .adjust-row { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--border); flex-wrap: wrap; }
+  .adjust-label { font-size: 12px; color: var(--text2); white-space: nowrap; width: 100%; }
+  .adj-btn { width: 36px; height: 36px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg2); cursor: pointer; font-size: 20px; font-family: inherit; color: var(--text); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .adj-btn.minus:active { background: var(--red-light); color: var(--red); }
+  .adj-btn.plus:active { background: var(--green-light); color: var(--green); }
+  .adj-input { width: 56px; text-align: center; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 4px; font-size: 16px; font-weight: 600; font-family: inherit; background: var(--bg2); color: var(--text); }
+  .adj-reason { flex: 1; min-width: 80px; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: 13px; font-family: inherit; background: var(--bg2); color: var(--text); }
+  .adj-apply-plus { padding: 8px 12px; border-radius: var(--radius); border: 0.5px solid var(--green); background: var(--green-light); color: var(--green-dark); cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; white-space: nowrap; }
+  .adj-apply-minus { padding: 8px 12px; border-radius: var(--radius); border: 0.5px solid var(--red); background: var(--red-light); color: var(--red-dark); cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; white-space: nowrap; }
+  .reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+  .reward-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; text-align: center; background: var(--bg); }
+  .r-icon-big { font-size: 30px; margin-bottom: 8px; }
+  .r-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .r-desc { font-size: 12px; color: var(--text2); margin-bottom: 10px; }
+  .redeem-btn { width: 100%; padding: 9px; border-radius: var(--radius); border: 0.5px solid var(--border); background: transparent; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); transition: all 0.15s; }
+  .redeem-btn:active:not(:disabled) { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .redeem-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .section-title { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; margin-top: 16px; }
+  .settings-row { display: flex; align-items: flex-start; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--border); gap: 10px; }
+  .settings-row:last-child { border-bottom: none; }
+  .si { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: 14px; font-family: inherit; background: var(--bg2); color: var(--text); }
+  .btn-add { padding: 8px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg2); cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); }
+  .btn-danger { padding: 6px 10px; border-radius: var(--radius); border: 0.5px solid var(--border); background: transparent; cursor: pointer; font-size: 12px; font-family: inherit; color: var(--text2); }
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: #1c1917; color: #fff; padding: 12px 22px; border-radius: 99px; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity 0.3s; z-index: 999; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .toast.show { opacity: 1; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; background: var(--bg2); }
+  .kid-chip-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; border: 0.5px solid var(--border); background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--text); }
+  .kid-chip-btn.sel { background: var(--gold-light); color: var(--gold-dark); border-color: var(--gold); font-weight: 600; }
+  .log-list { display: flex; flex-direction: column; gap: 6px; }
+  .log-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 8px 10px; border-radius: var(--radius); background: var(--bg2); }
+  .log-type { color: var(--text2); }
+  .log-stars { font-weight: 600; }
+  .log-stars.pos { color: var(--green); }
+  .log-stars.neg { color: var(--red); }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-nav button { padding: 7px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg2); cursor: pointer; font-size: 15px; font-family: inherit; color: var(--text); }
+  .cal-title { font-size: 16px; font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .cal-dow { text-align: center; font-size: 11px; color: var(--text2); padding: 4px 0; font-weight: 600; }
+  .cal-day { min-height: 54px; border-radius: var(--radius); border: 0.5px solid var(--border); padding: 4px; background: var(--bg); cursor: pointer; transition: all 0.15s; }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--gold); }
+  .cal-day.selected { background: var(--gold-light); border-color: var(--gold); }
+  .cal-day-num { font-size: 11px; color: var(--text2); margin-bottom: 2px; }
+  .cal-day.today .cal-day-num { font-weight: 700; color: var(--gold-dark); }
+  .cal-stars { font-size: 11px; font-weight: 600; }
+  .cal-detail { margin-top: 16px; }
+  .checkbox-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .checkbox-list label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .checkbox-list input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--gold); }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text2); font-size: 14px; }
+  input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+  @media (max-width: 400px) {
+    .hw-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+    .reward-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>⭐ Star Tracker</h1>
+    <div id="total-display" class="header-sub"></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('earn')">Earn</button>
+    <button class="tab" onclick="showTab('redeem')">Redeem</button>
+    <button class="tab" onclick="showTab('calendar')">Calendar</button>
+    <button class="tab" onclick="showTab('history')">History</button>
+    <button class="tab" onclick="showTab('settings')">Settings</button>
+  </div>
+  <div id="tab-earn" class="panel active"></div>
+  <div id="tab-redeem" class="panel"></div>
+  <div id="tab-calendar" class="panel"></div>
+  <div id="tab-history" class="panel"></div>
+  <div id="tab-settings" class="panel"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'star-tracker-v1';
+const avatarColors = [
+  {bg:'#FAEEDA',color:'#633806'},{bg:'#E6F1FB',color:'#0C447C'},
+  {bg:'#EAF3DE',color:'#27500A'},{bg:'#FBEAF0',color:'#72243E'},
+  {bg:'#E1F5EE',color:'#085041'}
+];
+
+let state = loadState();
+
+function loadState() {
+  try { const r = localStorage.getItem(STORE_KEY); if(r) return migrate(JSON.parse(r)); } catch(e) {}
+  return defaultState();
+}
+function defaultState() {
+  return {
+    kids: [{id:1,name:'Kid 1',emoji:'🧒',stars:0},{id:2,name:'Kid 2',emoji:'👧',stars:0}],
+    homeworkTypes: [
+      {id:1,name:'Math',icon:'📐',stars:3,kidIds:null},
+      {id:2,name:'Reading',icon:'📚',stars:2,kidIds:null},
+      {id:3,name:'Writing',icon:'✏️',stars:2,kidIds:null},
+      {id:4,name:'Science',icon:'🔬',stars:3,kidIds:null},
+      {id:5,name:'Other HW',icon:'📝',stars:1,kidIds:null}
+    ],
+    rewards: [
+      {id:1,name:'30 min screen time',icon:'📱',cost:5,desc:'Games, TV, or YouTube'},
+      {id:2,name:'1 hr screen time',icon:'🖥️',cost:8,desc:'Extended screen time'},
+      {id:3,name:'$1 cash',icon:'💵',cost:10,desc:'Real money!'},
+      {id:4,name:'Choose dinner',icon:'🍕',cost:12,desc:'Pick what we eat tonight'},
+      {id:5,name:'Stay up 30 min',icon:'🌙',cost:6,desc:'Late night pass'}
+    ],
+    log: [], nextId: 10
+  };
+}
+function migrate(s) {
+  s.kids = s.kids.map(k => ({emoji:'🧒', ...k}));
+  s.homeworkTypes = s.homeworkTypes.map(h => ({kidIds:null, ...h}));
+  if (!s.nextId) s.nextId = 100;
+  return s;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {} }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+function showTab(name) {
+  const tabs = ['earn','redeem','calendar','history','settings'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabs[i]===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  render(name);
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function kidAvatar(kid) {
+  return `<div class="avatar">${kid.emoji||'🧒'}</div>`;
+}
+function hwAppliesToKid(hw, kidId) {
+  return !hw.kidIds || hw.kidIds.length === 0 || hw.kidIds.includes(kidId);
+}
+
+// ── EARN ──
+function renderEarn() {
+  const el = document.getElementById('tab-earn');
+  if (!state.kids.length) { el.innerHTML = '<div class="empty-state">Add kids in Settings to get started.</div>'; return; }
+  el.innerHTML = state.kids.map((kid) => {
+    const hws = state.homeworkTypes.filter(h => hwAppliesToKid(h, kid.id));
+    return `<div class="card">
+      <div class="kid-header">
+        <div class="kid-name-display">${kidAvatar(kid)} ${esc(kid.name)}</div>
+        <div class="star-badge">⭐ ${kid.stars}</div>
+      </div>
+      <div class="section-title" style="margin-top:0;">Tap homework completed on time</div>
+      ${hws.length ? `<div class="hw-grid">${hws.map(hw=>`
+        <button class="hw-btn" onclick="earnStars(${kid.id},${hw.id})">
+          <div class="hw-icon">${hw.icon}</div>
+          <div class="hw-name">${esc(hw.name)}</div>
+          <div class="hw-stars">+${hw.stars} ⭐</div>
+        </button>`).join('')}</div>`
+        : `<div style="font-size:13px;color:var(--text2);padding:8px 0;">No homework types assigned.</div>`}
+      <div class="adjust-row">
+        <span class="adjust-label">手动调整星星</span>
+        <button class="adj-btn minus" onclick="adjStep(${kid.id},-1)">−</button>
+        <input class="adj-input" type="number" id="adj-val-${kid.id}" value="1" min="1" max="999">
+        <button class="adj-btn plus" onclick="adjStep(${kid.id},1)">+</button>
+        <input class="adj-reason" type="text" id="adj-reason-${kid.id}" placeholder="原因（选填）">
+        <button class="adj-apply-minus" onclick="applyAdj(${kid.id},-1)">− 扣</button>
+        <button class="adj-apply-plus" onclick="applyAdj(${kid.id},1)">+ 加</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adjStep(kidId, dir) {
+  const inp = document.getElementById(`adj-val-${kidId}`);
+  inp.value = Math.max(1, (parseInt(inp.value)||1) + dir);
+}
+function applyAdj(kidId, sign) {
+  const kid = state.kids.find(k=>k.id===kidId); if(!kid) return;
+  const amt = Math.max(1, parseInt(document.getElementById(`adj-val-${kidId}`).value)||1);
+  const reason = document.getElementById(`adj-reason-${kidId}`).value.trim() || (sign>0?'手动添加':'手动扣除');
+  const delta = sign * amt;
+  if (sign<0 && kid.stars+delta<0) { showToast(`${kid.name} 星星不够扣！`); return; }
+  kid.stars += delta;
+  state.log.unshift({ts:Date.now(),kidId:kid.id,type:delta>0?'earn':'spend',label:reason,stars:delta});
+  save();
+  showToast(`${delta>0?'⭐':'📉'} ${kid.name} ${delta>0?'+':''}${delta} 星（${reason}）`);
+  document.getElementById(`adj-reason-${kidId}`).value='';
+  renderEarn(); updateHeader();
+}
+function earnStars(kidId, hwId) {
+  const kid=state.kids.find(k=>k.id===kidId), hw=state.homeworkTypes.find(h=>h.id===hwId);
+  if(!kid||!hw) return;
+  kid.stars += hw.stars;
+  state.log.unshift({ts:Date.now(),kidId:kid.id,type:'earn',label:hw.name,stars:hw.stars});
+  save(); showToast(`${kid.name} +${hw.stars} stars for ${hw.name}! ⭐`);
+  renderEarn(); updateHeader();
+}
+
+// ── REDEEM ──
+let selRedeemKid = null;
+function renderRedeem() {
+  const el = document.getElementById('tab-redeem');
+  if (!state.kids.length) { el.innerHTML = '<div class="empty-state">Add kids in Settings first.</div>'; return; }
+  el.innerHTML = `
+    <div class="section-title" style="margin-top:0;">Select a kid</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      ${state.kids.map(kid=>`
+        <button class="kid-chip-btn ${kid.id===selRedeemKid?'sel':''}" onclick="selectRedeemKid(${kid.id})">
+          ${kidAvatar(kid)} ${esc(kid.name)} · ⭐${kid.stars}
+        </button>`).join('')}
+    </div>
+    <div class="section-title">Rewards</div>
+    <div class="reward-grid">
+      ${state.rewards.map(r=>{
+        const canRedeem = selRedeemKid && (state.kids.find(k=>k.id===selRedeemKid)?.stars||0) >= r.cost;
+        return `<div class="reward-card">
+          <div class="r-icon-big">${r.icon}</div>
+          <div class="r-name">${esc(r.name)}</div>
+          <div class="r-desc">${esc(r.desc)}</div>
+          <button class="redeem-btn" ${canRedeem?'':'disabled'} onclick="redeem(${r.id})">⭐ ${r.cost} stars</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function selectRedeemKid(id) { selRedeemKid = id; renderRedeem(); }
+function redeem(rewardId) {
+  if (!selRedeemKid) { showToast('Select a kid first!'); return; }
+  const kid=state.kids.find(k=>k.id===selRedeemKid), reward=state.rewards.find(r=>r.id===rewardId);
+  if(!kid||!reward||kid.stars<reward.cost) return;
+  kid.stars -= reward.cost;
+  state.log.unshift({ts:Date.now(),kidId:kid.id,type:'redeem',label:reward.name,stars:-reward.cost});
+  save(); showToast(`${kid.name} redeemed ${reward.name}! 🎉`);
+  renderRedeem(); updateHeader();
+}
+
+// ── CALENDAR ──
+let calYear, calMonth, calSelDate=null, calKidId=null;
+function renderCalendar() {
+  const now = new Date();
+  if (calYear===undefined) { calYear=now.getFullYear(); calMonth=now.getMonth(); }
+  if (!calKidId && state.kids.length) calKidId = state.kids[0].id;
+  const el = document.getElementById('tab-calendar');
+  const dailyMap = {};
+  state.log.filter(l=>l.kidId===calKidId).forEach(l=>{
+    const d=new Date(l.ts);
+    if(d.getFullYear()===calYear&&d.getMonth()===calMonth){
+      const k=d.getDate(); dailyMap[k]=(dailyMap[k]||0)+l.stars;
+    }
+  });
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const monthName=new Date(calYear,calMonth).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const todayKey=now.getFullYear()===calYear&&now.getMonth()===calMonth?now.getDate():-1;
+  let cells='';
+  for(let i=0;i<firstDay;i++) cells+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const net=dailyMap[d]||0;
+    const starsHtml=net!==0?`<div class="cal-stars" style="color:${net>0?'var(--green)':'var(--red)'};">${net>0?'+':''}${net}⭐</div>`:'';
+    cells+=`<div class="cal-day${calSelDate===d?' selected':''}${d===todayKey?' today':''}" onclick="calSelectDay(${d})">
+      <div class="cal-day-num">${d}</div>${starsHtml}</div>`;
+  }
+  let detailHtml='';
+  if(calSelDate){
+    const selLogs=state.log.filter(l=>{
+      if(l.kidId!==calKidId) return false;
+      const d=new Date(l.ts);
+      return d.getFullYear()===calYear&&d.getMonth()===calMonth&&d.getDate()===calSelDate;
+    });
+    detailHtml=`<div class="cal-detail"><div class="section-title">${monthName} ${calSelDate} — details</div>
+      ${selLogs.length?`<div class="log-list">${selLogs.map(l=>`
+        <div class="log-item"><span>${l.stars>0?'✅':'📉'} <span class="log-type">${esc(l.label)}</span></span>
+          <span class="log-stars ${l.stars>=0?'pos':'neg'}">${l.stars>0?'+':''}${l.stars} ⭐</span></div>`).join('')}</div>`
+        :`<div style="font-size:13px;color:var(--text2);padding:8px 0;">No activity this day.</div>`}
+    </div>`;
+  }
+  el.innerHTML=`
+    <div class="card">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        ${state.kids.map(kid=>`<button class="kid-chip-btn ${kid.id===calKidId?'sel':''}" onclick="calSetKid(${kid.id})">${kidAvatar(kid)} ${esc(kid.name)}</button>`).join('')}
+      </div>
+      <div class="cal-nav">
+        <button onclick="calNav(-1)">‹</button>
+        <div class="cal-title">${monthName}</div>
+        <button onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-grid">
+        ${['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+        ${cells}
+      </div>
+      ${detailHtml}
+    </div>`;
+}
+function calNav(dir){ calMonth+=dir; if(calMonth>11){calMonth=0;calYear++;} if(calMonth<0){calMonth=11;calYear--;} calSelDate=null; renderCalendar(); }
+function calSetKid(id){ calKidId=id; calSelDate=null; renderCalendar(); }
+function calSelectDay(d){ calSelDate=calSelDate===d?null:d; renderCalendar(); }
+
+// ── HISTORY ──
+let histKid=null;
+function renderHistory(){
+  const el=document.getElementById('tab-history');
+  if(!state.kids.length){el.innerHTML='<div class="empty-state">No kids added yet.</div>';return;}
+  if(!histKid) histKid=state.kids[0].id;
+  const kidLog=state.log.filter(l=>l.kidId===histKid);
+  el.innerHTML=`
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      ${state.kids.map(kid=>`<button class="kid-chip-btn ${kid.id===histKid?'sel':''}" onclick="setHistKid(${kid.id})">${kidAvatar(kid)} ${esc(kid.name)}</button>`).join('')}
+    </div>
+    ${kidLog.length===0?'<div class="empty-state">No activity yet.</div>':`
+    <div class="card" style="padding:0.75rem 1rem;">
+      <div class="log-list">
+        ${kidLog.slice(0,100).map(l=>{
+          const d=new Date(l.ts);
+          const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+          const icon=l.type==='earn'?'✅':l.type==='redeem'?'🎁':(l.stars>0?'✏️':'📉');
+          return `<div class="log-item">
+            <span>${icon} <span class="log-type">${esc(l.label)}</span></span>
+            <span style="display:flex;align-items:center;gap:10px;">
+              <span class="log-stars ${l.stars>=0?'pos':'neg'}">${l.stars>0?'+':''}${l.stars} ⭐</span>
+              <span style="font-size:11px;color:var(--text2)">${ds}</span>
+            </span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`}`;
+}
+function setHistKid(id){ histKid=id; renderHistory(); }
+
+// ── SETTINGS ──
+function renderSettings(){
+  const el=document.getElementById('tab-settings');
+  el.innerHTML=`
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px;">Kids</div>
+      ${state.kids.map((kid,ki)=>`
+        <div class="settings-row">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input class="si" type="text" value="${esc(kid.emoji)}" onchange="updateKidEmoji(${kid.id},this.value)" style="width:48px;text-align:center;font-size:18px;" placeholder="🧒">
+            <input class="si" type="text" value="${esc(kid.name)}" onchange="renameKid(${kid.id},this.value)" style="width:130px;">
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:13px;color:var(--text2);">⭐ ${kid.stars}</span>
+            <button class="btn-danger" onclick="removeKid(${kid.id})">Remove</button>
+          </div>
+        </div>`).join('')}
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <input class="si" type="text" id="new-kid-emoji" placeholder="🧒" style="width:48px;text-align:center;font-size:18px;">
+        <input class="si" type="text" id="new-kid-name" placeholder="Kid's name" style="flex:1;min-width:100px;">
+        <button class="btn-add" onclick="addKid()">+ Add Kid</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px;">Homework types</div>
+      ${state.homeworkTypes.map(hw=>`
+        <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input class="si" type="text" value="${esc(hw.icon)}" onchange="updateHwIcon(${hw.id},this.value)" style="width:46px;text-align:center;font-size:18px;">
+              <input class="si" type="text" value="${esc(hw.name)}" onchange="updateHwName(${hw.id},this.value)" style="width:110px;">
+              <input class="si" type="number" value="${hw.stars}" min="1" max="20" onchange="updateHwStars(${hw.id},this.value)" style="width:52px;">
+              <span style="font-size:12px;color:var(--text2);">⭐</span>
+            </div>
+            <button class="btn-danger" onclick="removeHw(${hw.id})">✕ Remove</button>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">Applies to:</div>
+            <div class="checkbox-list">
+              ${state.kids.map(kid=>`
+                <label>
+                  <input type="checkbox" ${(!hw.kidIds||hw.kidIds.includes(kid.id))?'checked':''} onchange="toggleHwKid(${hw.id},${kid.id},this.checked)">
+                  ${kid.emoji||'🧒'} ${esc(kid.name)}
+                </label>`).join('')}
+            </div>
+          </div>
+        </div>`).join('')}
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="si" type="text" id="new-hw-icon" placeholder="📝" style="width:46px;text-align:center;font-size:18px;">
+        <input class="si" type="text" id="new-hw-name" placeholder="Homework name" style="flex:1;min-width:100px;">
+        <input class="si" type="number" id="new-hw-stars" value="2" min="1" style="width:52px;">
+        <span style="font-size:12px;color:var(--text2);">⭐</span>
+        <button class="btn-add" onclick="addHw()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px;">Rewards</div>
+      ${state.rewards.map(r=>`
+        <div class="settings-row">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <input class="si" type="text" value="${esc(r.icon)}" onchange="updateRIcon(${r.id},this.value)" style="width:46px;text-align:center;font-size:18px;">
+            <div>
+              <input class="si" type="text" value="${esc(r.name)}" onchange="updateRName(${r.id},this.value)" style="width:150px;display:block;margin-bottom:4px;">
+              <input class="si" type="text" value="${esc(r.desc)}" onchange="updateRDesc(${r.id},this.value)" style="width:150px;font-size:12px;display:block;">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input class="si" type="number" value="${r.cost}" min="1" onchange="updateRCost(${r.id},this.value)" style="width:52px;">
+            <span style="font-size:12px;color:var(--text2);">⭐</span>
+            <button class="btn-danger" onclick="removeReward(${r.id})">✕</button>
+          </div>
+        </div>`).join('')}
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="si" type="text" id="new-r-icon" placeholder="🎁" style="width:46px;text-align:center;font-size:18px;">
+        <input class="si" type="text" id="new-r-name" placeholder="Reward name" style="flex:1;min-width:100px;">
+        <input class="si" type="number" id="new-r-cost" value="5" min="1" style="width:52px;">
+        <span style="font-size:12px;color:var(--text2);">⭐</span>
+        <button class="btn-add" onclick="addReward()">+ Add</button>
+      </div>
+    </div>`;
+}
+
+function addKid(){
+  const emoji=document.getElementById('new-kid-emoji').value.trim()||'🧒';
+  const name=document.getElementById('new-kid-name').value.trim();
+  if(!name){showToast('Enter a name!');return;}
+  state.kids.push({id:state.nextId++,name,emoji,stars:0});
+  document.getElementById('new-kid-name').value='';
+  save();renderSettings();updateHeader();
+}
+function removeKid(id){
+  if(!confirm('Remove this kid and their star balance?'))return;
+  state.kids=state.kids.filter(k=>k.id!==id);
+  save();renderSettings();updateHeader();
+}
+function renameKid(id,v){const k=state.kids.find(k=>k.id===id);if(k)k.name=v.trim();save();updateHeader();}
+function updateKidEmoji(id,v){const k=state.kids.find(k=>k.id===id);if(k)k.emoji=v.trim()||'🧒';save();renderSettings();}
+function toggleHwKid(hwId,kidId,checked){
+  const hw=state.homeworkTypes.find(h=>h.id===hwId);if(!hw)return;
+  if(!hw.kidIds)hw.kidIds=state.kids.map(k=>k.id);
+  if(checked){if(!hw.kidIds.includes(kidId))hw.kidIds.push(kidId);}
+  else{hw.kidIds=hw.kidIds.filter(id=>id!==kidId);}
+  if(hw.kidIds.length===state.kids.length)hw.kidIds=null;
+  save();
+}
+function addHw(){
+  const icon=document.getElementById('new-hw-icon').value.trim()||'📝';
+  const name=document.getElementById('new-hw-name').value.trim();
+  const stars=parseInt(document.getElementById('new-hw-stars').value)||1;
+  if(!name){showToast('Enter a homework type name!');return;}
+  state.homeworkTypes.push({id:state.nextId++,name,icon,stars,kidIds:null});
+  document.getElementById('new-hw-name').value='';
+  save();renderSettings();
+}
+function removeHw(id){state.homeworkTypes=state.homeworkTypes.filter(h=>h.id!==id);save();renderSettings();}
+function updateHwName(id,v){const h=state.homeworkTypes.find(h=>h.id===id);if(h)h.name=v;save();}
+function updateHwIcon(id,v){const h=state.homeworkTypes.find(h=>h.id===id);if(h)h.icon=v;save();}
+function updateHwStars(id,v){const h=state.homeworkTypes.find(h=>h.id===id);if(h)h.stars=Math.max(1,parseInt(v)||1);save();}
+function addReward(){
+  const icon=document.getElementById('new-r-icon').value.trim()||'🎁';
+  const name=document.getElementById('new-r-name').value.trim();
+  const cost=parseInt(document.getElementById('new-r-cost').value)||5;
+  if(!name){showToast('Enter a reward name!');return;}
+  state.rewards.push({id:state.nextId++,name,icon,cost,desc:''});
+  save();renderSettings();
+}
+function removeReward(id){state.rewards=state.rewards.filter(r=>r.id!==id);save();renderSettings();}
+function updateRName(id,v){const r=state.rewards.find(r=>r.id===id);if(r)r.name=v;save();}
+function updateRDesc(id,v){const r=state.rewards.find(r=>r.id===id);if(r)r.desc=v;save();}
+function updateRIcon(id,v){const r=state.rewards.find(r=>r.id===id);if(r)r.icon=v;save();}
+function updateRCost(id,v){const r=state.rewards.find(r=>r.id===id);if(r)r.cost=Math.max(1,parseInt(v)||1);save();}
+
+function updateHeader(){
+  document.getElementById('total-display').textContent=state.kids.map(k=>`${k.emoji||''} ${k.name}: ⭐${k.stars}`).join('  ·  ');
+}
+function render(tab){
+  if(tab==='earn')renderEarn();
+  else if(tab==='redeem')renderRedeem();
+  else if(tab==='calendar')renderCalendar();
+  else if(tab==='history')renderHistory();
+  else if(tab==='settings')renderSettings();
+}
+renderEarn();updateHeader();
+</script>
+</body>
+</html>
